@@ -1,0 +1,37 @@
+
+name: Android APK Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+
+    container:
+      image: barichello/godot-ci:4.4.1
+
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+
+      - name: Prepare project files
+        run: |
+          mkdir -p scripts build
+          cp game.gd scripts/game.gd
+          cp suv_controller.gd scripts/suv_controller.gd
+
+      - name: Build Android APK
+        run: |
+          godot --headless --verbose --path . --export-debug "Android" build/CampingSUV.apk
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: CampingSUV-Android-APK
+          path: build/CampingSUV.apk
+          if-no-files-found: error
